@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty vertex type and isolated vertices are included. The empty graph has maximum degree zero.",
+      "clause": "finite-simple-graph",
+      "conclusion": "Both sides of the equivalence apply to each graph separately with the same maximum degree.",
+      "definitions": "A simple graph has symmetric and irreflexive adjacency, and maximum degree uses the largest vertex degree.",
+      "dependencies": "The opening paragraph of Section Two supplies the finite and simple graph conventions used here.",
+      "hypotheses": "The finite vertex type and decidable adjacency supply the finite data used to compute maximum degree.",
+      "nonvacuity": "The domain includes disconnected graphs and the subdivided complete graph discussed in the source.",
+      "quantifiers": "The outer universal quantifier ranges over every finite simple graph on its vertex set.",
+      "scope_and_credit": "The authors state the question for a graph called F. Connectedness is imposed on the extension graph.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A self-inverse nonzero element contributes one slot, and host components can be separate cosets.",
+      "clause": "exact-cayley-host",
+      "conclusion": "Translation gives the same neighborhood size everywhere, equal to the cardinality of the connection set.",
+      "definitions": "The connection set omits zero, is closed under negation, and defines Cayley adjacency by a difference.",
+      "dependencies": "Section Two defines induced embedding and exact host degree. The fixed upstream cardinality lemma matches the Lean definition.",
+      "hypotheses": "The ambient group is finite and abelian, and the degree condition compares every neighborhood size to the fixed degree.",
+      "nonvacuity": "A cyclic group with all nonzero elements as the connection set realizes any prescribed natural degree.",
+      "quantifiers": "An extension may choose any finite additive abelian group and symmetric connection set at the given degree.",
+      "scope_and_credit": "The finite abelian host and its exact degree come from the source authors in Section Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Raising any working threshold to at least two preserves the exclusion and enforces the convention of Section Two.",
+      "clause": "uniform-exclusion",
+      "conclusion": "Forcing holds exactly when a threshold excludes every extension containing an induced copy and fitting an exact-degree host.",
+      "definitions": "The extension predicate asserts a finite connected graph of at least the threshold order with two induced embeddings.",
+      "dependencies": "The opening of Problem Three defines forcing and Definition Two dot One supplies the induced embedding convention.",
+      "hypotheses": "The forcing property requires the maximum degree of the original graph to be at most the host degree.",
+      "nonvacuity": "Problem Three cites the behavior of the same graph at several degrees, so exact degree is material to the exclusion.",
+      "quantifiers": "After fixing the graph and degree, a single natural threshold precedes all choices of extensions, groups and embeddings.",
+      "scope_and_credit": "This is the original authors’ definition. The connectedness and size constraints apply to the extension.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Fixed points model self-inverse slots and colors may leave some slots unused on the given graph.",
+      "clause": "slots-and-oriented-edges",
+      "conclusion": "The data describe inverse pairing for the entire potential host connection set and directed colors on the given graph.",
+      "definitions": "An arc is an ordered adjacent pair, and its reverse switches its two endpoints using symmetry of adjacency.",
+      "dependencies": "The signed connection-set convention comes from Section Two, and the slot representation is defined by the fixed upstream pattern.",
+      "hypotheses": "The involution law holds everywhere and each reversed arc must take the inverse slot of its original color.",
+      "nonvacuity": "The conditions allow patterns on graphs with no edges, where the coloring has empty domain.",
+      "quantifiers": "A pattern chooses an involution of the complete slot index set and a color for every oriented edge.",
+      "scope_and_credit": "The slot presentation comes from the Trureturing classification of the question posed by Fokam Souop and Bitjoka.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A singleton component permits the empty walk and the empty walk contributes the zero vector.",
+      "clause": "component-walk-labels",
+      "conclusion": "The rooted walk gives one integer vector for each vertex of the graph, ready for projection to the quotient.",
+      "definitions": "The component representative is the root and the label is the sum of basis vectors for the successive arc colors.",
+      "dependencies": "The Lean definitions select walks from connected component reachability and take the sum by recursion on the walk.",
+      "hypotheses": "Membership in the connected component supplies reachability from the chosen root to the specified endpoint.",
+      "nonvacuity": "The walk choice is typed by its two endpoints and exists for every vertex, even in a disconnected graph.",
+      "quantifiers": "The same root is used throughout each connected component and each vertex receives a walk ending at that vertex.",
+      "scope_and_credit": "The fixed Trureturing criterion introduces these labels. The revised Chinese sentence explicitly names both endpoints.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A fixed point of the involution contributes twice its basis vector, retaining the possibility of torsion in the quotient.",
+      "clause": "integer-relations",
+      "conclusion": "In the quotient the paired slots sum to zero and every oriented edge difference equals its assigned slot.",
+      "definitions": "The relation lattice is the integer submodule spanned by those two families in the free lattice on the slots.",
+      "dependencies": "The fixed upstream relation definition uses the same coordinate basis and the same two families of generators.",
+      "hypotheses": "Each edge discrepancy uses the label of its endpoint minus the label of its starting point and minus the edge basis vector.",
+      "nonvacuity": "Inverse-slot relations apply even when there are no arcs, and both relation families are indexed by finite sets.",
+      "quantifiers": "The relation family uses one inverse sum per slot and one discrepancy per oriented edge.",
+      "scope_and_credit": "The relation lattice belongs to the Trureturing criterion and supplies the proposed classification of the authors’ question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Isolated vertices impose no distinct-pair test, while unused slots still must survive and be distinct in the quotient.",
+      "clause": "passing-pattern",
+      "conclusion": "Together with the edge relations, the tests yield the induced adjacency condition inside each component.",
+      "definitions": "The slot and vertex-label maps project basis vectors and rooted-walk vectors to the integer quotient.",
+      "dependencies": "The two image maps use the quotient by the relation lattice and the reachable-pair conditions use graph reachability.",
+      "hypotheses": "Slot images must be nonzero and globally distinct. Vertex-label injectivity and the nonedge test apply within each component.",
+      "nonvacuity": "The separation conditions constrain concrete slot and label images, and exclude patterns that collapse those images.",
+      "quantifiers": "The tests range over every slot, every reachable vertex pair, and every slot for each reachable distinct nonadjacent pair.",
+      "scope_and_credit": "The passing tests come from the Trureturing criterion and respect the original induced-embedding convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The test degree is the least natural degree strictly above maximum degree plus two. The universally quantified test also covers a degree with no passing patterns.",
+      "clause": "two-way-classification",
+      "conclusion": "The biconditional gives both necessity and sufficiency for the existence asked for in the first question.",
+      "definitions": "Full rank means that the integer rank of the relation lattice equals the rank of the ambient free lattice.",
+      "dependencies": "The fixed upstream result connects the passing lattice rank to unbounded extensions and uses monotonicity under raising exact host degree.",
+      "hypotheses": "The left side requires nontrivial forcing and the right side requires full rank only for a pattern that passes the quotient tests.",
+      "nonvacuity": "The exact-degree extension predicate quantifies actual finite graphs and the criterion can distinguish the presence of a passing quotient with positive free rank.",
+      "quantifiers": "For each finite simple graph the left side chooses one natural degree above the strict threshold, and the right side ranges over all passing patterns at maximum degree plus three.",
+      "scope_and_credit": "Fokam Souop and Bitjoka posed the first question. Trureturing supplied the biconditional, and the final sentence of Problem Three asks separately about existence at each degree.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "3a8d9fb2a3b26eb9371c3c8324ac9972fe640c4e095be661e691be46d556a72a",
+  "repository": "lean4human/L4H-20261212-024942-6B5F-LatticeCriterionForNontrivialDegreeForcing",
+  "reviewer_operation": "site-review-sy-wpEbJNHjQm2hWRk7KoMvVLZu3WEOFuXupiYDDBUI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The first question in Section Eight, Problem Three asks which finite simple graphs force at some exact degree strictly above maximum degree plus two. The frozen statement retains the uniform order threshold, both induced embeddings, and the exact finite abelian host from the paper. The slot involution, rooted walks, integer relations and quotient tests state the criterion supplied by Trureturing. The frozen biconditional gives both directions of that classification at maximum degree plus three. The final sentence of Problem Three asks independently for a witness at every degree from three onward and has its own permanent problem identifier.",
+  "source_digest": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a",
+  "target_id": "proposition"
+}
