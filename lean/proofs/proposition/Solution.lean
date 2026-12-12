@@ -15,7 +15,11 @@ private theorem walkSum_eq {V : Type*} {F : SimpleGraph V} {d : ℕ}
   induction walk with
   | nil => rfl
   | cons h tail ih =>
-    rw [degreeForcingWalkSum, FokamSouopBitjokaDegreeForcing.Pattern.walkSum, ih]
+    rw [degreeForcingWalkSum, FokamSouopBitjokaDegreeForcing.Pattern.walkSum]
+    let step := degreeForcingSlotBasis d (p.color ⟨(_, _), h⟩)
+    change step + degreeForcingWalkSum p tail =
+      step + (toUpstreamPattern p).walkSum tail
+    exact congrArg (fun sum => step + sum) ih
 
 private theorem relations_eq {V : Type*} {F : SimpleGraph V} {d : ℕ}
     (p : DegreeForcingPattern F d) :
