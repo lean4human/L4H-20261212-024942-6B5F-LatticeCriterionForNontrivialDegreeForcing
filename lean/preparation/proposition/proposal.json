@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A graph $F$ is finite and simple. Its maximum degree is $\\Delta(F)$, with value zero for the empty graph.",
+      "id": "finite-simple-graph",
+      "lean_fragment": "∀ (V : Type u) (F : SimpleGraph V) [Fintype V] [DecidableRel F.Adj],",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A host of exact degree $d$ is a Cayley graph on a finite additive abelian group $A$ with connection set $S=-S\\subseteq A\\setminus\\{0\\}$ and $|S|=d$. Its edges join distinct vertices whose difference lies in $S$.",
+      "id": "exact-cayley-host",
+      "lean_fragment": "def degreeForcingExactDegree {A : Type*} [AddCommGroup A]\n    (S : Finset A) (d : ℕ) : Prop :=\n  ∀ a, Nat.card ((addCayley (S : Set A)).neighborSet a) = d\n\ndef degreeForcingHasExtension {V : Type u} (F : SimpleGraph V) (d N : ℕ) : Prop :=\n  ∃ (W : Type) (_ : Finite W) (G : SimpleGraph W) (_ : G.Connected),\n    N ≤ Nat.card W ∧ Nonempty (F ↪g G) ∧\n    ∃ (A : Type) (_ : AddCommGroup A) (_ : Finite A) (S : Finset A),\n      0 ∉ S ∧ (∀ s ∈ S, -s ∈ S) ∧ degreeForcingExactDegree S d ∧\n      Nonempty (G ↪g addCayley (S : Set A))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The graph $F$ is nontrivially degree-forcing at level $d$ if $\\Delta(F)\\le d$ and some threshold $N$ excludes every finite connected graph $G$ with $|V(G)|\\ge N$ that both contains an induced copy of $F$ and embeds as an induced subgraph of a host of exact degree $d$. The threshold may be taken at least two.",
+      "id": "uniform-exclusion",
+      "lean_fragment": "def degreeForcingHasExtension {V : Type u} (F : SimpleGraph V) (d N : ℕ) : Prop :=\n  ∃ (W : Type) (_ : Finite W) (G : SimpleGraph W) (_ : G.Connected),\n    N ≤ Nat.card W ∧ Nonempty (F ↪g G) ∧\n    ∃ (A : Type) (_ : AddCommGroup A) (_ : Finite A) (S : Finset A),\n      0 ∉ S ∧ (∀ s ∈ S, -s ∈ S) ∧ degreeForcingExactDegree S d ∧\n      Nonempty (G ↪g addCayley (S : Set A))\n\ndef degreeForces {V : Type u} (F : SimpleGraph V) [Fintype V]\n    [DecidableRel F.Adj] (d : ℕ) : Prop :=\n  F.maxDegree ≤ d ∧ ∃ N, ¬ degreeForcingHasExtension F d N",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A pattern consists of an involution $\\iota$ on all $d_0$ generator slots and a slot coloring $c$ of the oriented edges such that $c(v,u)=\\iota(c(u,v))$.",
+      "id": "slots-and-oriented-edges",
+      "lean_fragment": "abbrev DegreeForcingArc {V : Type u} (F : SimpleGraph V) :=\n  {a : V × V // F.Adj a.1 a.2}\n\ndef degreeForcingReverse {V : Type u} {F : SimpleGraph V}\n    (a : DegreeForcingArc F) : DegreeForcingArc F :=\n  ⟨(a.1.2, a.1.1), a.2.symm⟩\n\nstructure DegreeForcingPattern {V : Type u} (F : SimpleGraph V) (d : ℕ) where\n  inverse : Fin d → Fin d\n  involutive : Function.Involutive inverse\n  color : DegreeForcingArc F → Fin d\n  reverse_color (a : DegreeForcingArc F) : color (degreeForcingReverse a) = inverse (color a)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "在 $F$ 的每个连通分量中固定一个根，并为分量内的每个顶点固定一条从该根到该顶点的游走。",
+      "id": "component-walk-labels",
+      "lean_fragment": "noncomputable def degreeForcingRoot {V : Type u} (F : SimpleGraph V) (v : V) : V :=\n  (F.connectedComponentMk v).out\n\nnoncomputable def degreeForcingRootedWalk {V : Type u} (F : SimpleGraph V) (v : V) :\n    F.Walk (degreeForcingRoot F v) v :=\n  Classical.choice (ConnectedComponent.exact (F.connectedComponentMk v).out_eq)\n\nnoncomputable def degreeForcingWalkSum {V : Type u} {F : SimpleGraph V} {d : ℕ}\n    (p : DegreeForcingPattern F d) {v w : V} (walk : F.Walk v w) : DegreeForcingLattice d :=\n  match walk with\n  | .nil => 0\n  | .cons h tail => degreeForcingSlotBasis d (p.color ⟨(_, _), h⟩) + degreeForcingWalkSum p tail\n\nnoncomputable def degreeForcingVertexVector {V : Type u} {F : SimpleGraph V} {d : ℕ}\n    (p : DegreeForcingPattern F d) (v : V) : DegreeForcingLattice d :=\n  degreeForcingWalkSum p (degreeForcingRootedWalk F v)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$R=\\left\\langle e_i+e_{\\iota(i)},\\ x_v-x_u-e_{c(u,v)} : i\\text{ a slot},\\ (u,v)\\text{ an oriented edge}\\right\\rangle_{\\mathbb Z}.$$",
+      "id": "integer-relations",
+      "lean_fragment": "noncomputable def degreeForcingRelations {V : Type u} {F : SimpleGraph V} {d : ℕ}\n    (p : DegreeForcingPattern F d) : Submodule ℤ (DegreeForcingLattice d) :=\n  Submodule.span ℤ\n    (Set.range (fun i => degreeForcingSlotBasis d i + degreeForcingSlotBasis d (p.inverse i)) ∪\n     Set.range (fun a : DegreeForcingArc F =>\n       degreeForcingVertexVector p a.1.2 - degreeForcingVertexVector p a.1.1 -\n         degreeForcingSlotBasis d (p.color a)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A pattern passes if the images of all slots in $\\mathbb Z^{d_0}/R$ are nonzero and pairwise distinct, the images of the $x_v$ are distinct within each connected component, and for every distinct nonadjacent pair $u,v$ in the same component the image of $x_v-x_u$ avoids every slot image.",
+      "id": "passing-pattern",
+      "lean_fragment": "noncomputable def degreeForcingPassesIn {V : Type u} (F : SimpleGraph V) {d : ℕ}\n    (R : Submodule ℤ (DegreeForcingLattice d)) (x : V → DegreeForcingLattice d) : Prop :=\n  let slot := fun i : Fin d => R.mkQ (degreeForcingSlotBasis d i)\n  let label := fun v : V => R.mkQ (x v)\n  (∀ i, slot i ≠ 0) ∧ Function.Injective slot ∧\n  (∀ v w, F.Reachable v w → label v = label w → v = w) ∧\n  (∀ v w, F.Reachable v w → v ≠ w → ¬ F.Adj v w → ∀ i, label w - label v ≠ slot i)\n\nnoncomputable def degreeForcingPasses {V : Type u} {F : SimpleGraph V}\n    {d : ℕ} (p : DegreeForcingPattern F d) : Prop :=\n  degreeForcingPassesIn F (degreeForcingRelations p) (degreeForcingVertexVector p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that $F$ is nontrivially degree-forcing at some level $d>\\Delta(F)+2$ if and only if $\\operatorname{rank}_{\\mathbb Z}R=d_0$ for every passing pattern at degree $d_0$.",
+      "id": "two-way-classification",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (V : Type u) (F : SimpleGraph V) [Fintype V] [DecidableRel F.Adj],\n    (∃ d, F.maxDegree + 2 < d ∧ degreeForces F d) ↔\n      ∀ p : DegreeForcingPattern F (F.maxDegree + 3),\n        degreeForcingPasses p → Module.finrank ℤ (degreeForcingRelations p) = F.maxDegree + 3",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-763fa3a970c02e7d3b75921af9ccda061ca36e14",
+  "reading": {
+    "en": {
+      "contribution": "The target states a necessary and sufficient criterion for a finite simple graph to force some exact degree strictly above its maximum degree plus two. It suffices to test whether every passing relation lattice has full rank at the degree equal to the maximum degree plus three.",
+      "credit": "Rigobert Fokam Souop and Laurent Bitjoka posed the classification in the first question of Problem Three in Section Eight. They gave degree-specific results for the subdivided complete graph in Section Four. Trureturing supplied the full relation lattice classification and its Lean proof.",
+      "motivation": "A bound on all connected extensions in hosts of one exact degree depends on the full connection set of the host. The criterion addresses the classification by recording every generator slot and testing a finite family of integer relation lattices.",
+      "statement": "Which finite simple graphs $F$ are nontrivially degree-forcing at some level $d>\\Delta(F)+2$?\n\nProve the following classification. Put $d_0=\\Delta(F)+3$ and use the coordinate basis $(e_i)$ of $\\mathbb Z^{d_0}$. Fix one root in each connected component of $F$ and a walk from that root to each of its vertices. A pattern consists of an involution $\\iota$ on all $d_0$ generator slots and a slot coloring $c$ of the oriented edges such that $c(v,u)=\\iota(c(u,v))$. For each vertex $v$, let $x_v$ be the sum of the basis vectors of the colored steps on its rooted walk. Form the relation lattice\n$$R=\\left\\langle e_i+e_{\\iota(i)},\\ x_v-x_u-e_{c(u,v)} : i\\text{ a slot},\\ (u,v)\\text{ an oriented edge}\\right\\rangle_{\\mathbb Z}.$$\n\nA pattern passes if the images of all slots in $\\mathbb Z^{d_0}/R$ are nonzero and pairwise distinct, the images of the $x_v$ are distinct within each connected component, and for every distinct nonadjacent pair $u,v$ in the same component the image of $x_v-x_u$ avoids every slot image. Show that $F$ is nontrivially degree-forcing at some level $d>\\Delta(F)+2$ if and only if $\\operatorname{rank}_{\\mathbb Z}R=d_0$ for every passing pattern at degree $d_0$.",
+      "title": "Which finite graphs force an abelian Cayley degree more than two above their maximum degree?"
+    },
+    "zh": {
+      "contribution": "目标给出一个充要判据，判定有限简单图是否在严格高于自身最大度加二的某个精确度数上具有非平凡度强制性。只需在自身最大度加三的度数上检验每个通过模式的关系格是否满秩。",
+      "credit": "Rigobert Fokam Souop 和 Laurent Bitjoka 在第八节问题三的第一问提出分类问题，并在第四节证明一个细分完全图在若干具体度数上的结果。Trureturing 给出完整的关系格分类及其 Lean 证明。",
+      "motivation": "在一个精确度数上统一限制连通扩张的阶数，需要考虑宿主的全部连接元。分类判据记录宿主的每个生成元槽位，由有限个整数关系格的检验回答原问题。",
+      "statement": "哪些有限简单图 $F$ 在某个满足 $d>\\Delta(F)+2$ 的级别具有非平凡度强制性？\n\n证明下列分类判据。令 $d_0=\\Delta(F)+3$，取 $\\mathbb Z^{d_0}$ 的坐标基 $(e_i)$。在 $F$ 的每个连通分量中固定一个根，并为分量内的每个顶点固定一条从该根到该顶点的游走。一个模式包含全部 $d_0$ 个生成元槽位上的一个对合 $\\iota$，以及满足 $c(v,u)=\\iota(c(u,v))$ 的有向边槽位标号 $c$。对每个顶点 $v$，沿其根游走累加各步标号对应的基向量，得到 $x_v$。定义关系格\n$$R=\\left\\langle e_i+e_{\\iota(i)},\\ x_v-x_u-e_{c(u,v)} : i\\text{ 为槽位},\\ (u,v)\\text{ 为有向边}\\right\\rangle_{\\mathbb Z}.$$\n\n若所有槽位在 $\\mathbb Z^{d_0}/R$ 中的像均非零且两两不同，每个连通分量内的 $x_v$ 的像两两不同，且同一分量内任意不同且不相邻的顶点 $u,v$ 都满足 $x_v-x_u$ 的像异于每个槽位的像，就称该模式通过检验。证明 $F$ 在某个满足 $d>\\Delta(F)+2$ 的级别具有非平凡度强制性，当且仅当度数 $d_0$ 上每个通过检验的模式都满足 $\\operatorname{rank}_{\\mathbb Z}R=d_0$。",
+      "title": "哪些有限图在高于自身最大度加二的阿贝尔 Cayley 度数上具有非平凡度强制性？"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-024942-6B5F-LatticeCriterionForNontrivialDegreeForcing",
+  "review_scope": {
+    "boundary_cases": "The source bound of two vertices on the connected extension is covered by raising the threshold. Empty and disconnected original graphs are included. Slot involutions may have fixed points and full-rank relation lattices can have finite quotients with torsion.",
+    "correspondence": {
+      "conclusion": "The requested class consists exactly of graphs for which every passing relation lattice has full integer rank at maximum degree plus three.",
+      "correspondence": "The Lean equivalence has the original existential degree condition on the left and the upstream full-rank classification on the right. Both localized statements state both directions.",
+      "definitions": "The target preserves finite simple graphs, induced embeddings, exact finite abelian Cayley hosts, and the threshold definition of forcing. The classification uses the fixed upstream slot and relation-lattice definitions.",
+      "hypotheses": "At the selected natural degree the original graph has maximum degree at most that degree. A forbidden extension is finite and connected, contains the original graph as an induced subgraph, and admits an induced embedding into a host at that degree.",
+      "reviewer": "site-review-sy-wpEbJNHjQm2hWRk7KoMvVLZu3WEOFuXupiYDDBUI",
+      "scope": "This target resolves the classification in the first question of Problem Three. The second question asks separately for a forcing witness at every degree of at least three.",
+      "source_statement": "Section Eight, Problem Three first asks which graphs force some exact level strictly above their maximum degree plus two."
+    },
+    "dependencies": "The original problem and exact embedding conventions come from the authors’ paper. The classification uses the fixed Trureturing declaration and its Blueprint entry. It cites the existing theorem in both directions.",
+    "domains": "The original graph and its extensions are finite simple graphs. Extension orders and host degrees are natural numbers. The host group is finite and additive abelian, and the relation generators lie in a free integer lattice.",
+    "nonvacuity": "The source identifies a subdivided complete graph whose extensions are unbounded at exact degree six. The rank test also examines unused slots, so it accounts for generator directions available to those extensions.",
+    "preparer": "site-publication-763fa3a970c02e7d3b75921af9ccda061ca36e14",
+    "reviewer": "site-review-sy-wpEbJNHjQm2hWRk7KoMvVLZu3WEOFuXupiYDDBUI",
+    "source_sha256": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a",
+    "target_digest": "7a6eac9fb88ceaa7b7475e7c8bced8d45d43db270b4b897b882b118458bc9be6"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Rigobert Fokam Souop",
+      "Laurent Bitjoka"
+    ],
+    "locator": "Section Eight, Problem Three, first question. 第八节问题三的第一问。",
+    "path": "README.md",
+    "prior_credit": "Rigobert Fokam Souop and Laurent Bitjoka posed the classification question and proved degree-specific results for the subdivided complete graph in Section Four. Trureturing proved the full relation-lattice classification in Lean. 原作者提出分类问题并在第四节证明一个细分完全图在若干度数上的结论。Trureturing 在 Lean 中证明了完整的关系格分类。",
+    "revision": "763fa3a970c02e7d3b75921af9ccda061ca36e14",
+    "sha256": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a"
+  },
+  "source_digest": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a",
+  "sources": {
+    "README.md": {
+      "sha256": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen SimpleGraph\n\nuniverse u\n\ndef degreeForcingExactDegree {A : Type*} [AddCommGroup A]\n    (S : Finset A) (d : ℕ) : Prop :=\n  ∀ a, Nat.card ((addCayley (S : Set A)).neighborSet a) = d\n\ndef degreeForcingHasExtension {V : Type u} (F : SimpleGraph V) (d N : ℕ) : Prop :=\n  ∃ (W : Type) (_ : Finite W) (G : SimpleGraph W) (_ : G.Connected),\n    N ≤ Nat.card W ∧ Nonempty (F ↪g G) ∧\n    ∃ (A : Type) (_ : AddCommGroup A) (_ : Finite A) (S : Finset A),\n      0 ∉ S ∧ (∀ s ∈ S, -s ∈ S) ∧ degreeForcingExactDegree S d ∧\n      Nonempty (G ↪g addCayley (S : Set A))\n\ndef degreeForces {V : Type u} (F : SimpleGraph V) [Fintype V]\n    [DecidableRel F.Adj] (d : ℕ) : Prop :=\n  F.maxDegree ≤ d ∧ ∃ N, ¬ degreeForcingHasExtension F d N\n\nabbrev DegreeForcingArc {V : Type u} (F : SimpleGraph V) :=\n  {a : V × V // F.Adj a.1 a.2}\n\ndef degreeForcingReverse {V : Type u} {F : SimpleGraph V}\n    (a : DegreeForcingArc F) : DegreeForcingArc F :=\n  ⟨(a.1.2, a.1.1), a.2.symm⟩\n\nstructure DegreeForcingPattern {V : Type u} (F : SimpleGraph V) (d : ℕ) where\n  inverse : Fin d → Fin d\n  involutive : Function.Involutive inverse\n  color : DegreeForcingArc F → Fin d\n  reverse_color (a : DegreeForcingArc F) : color (degreeForcingReverse a) = inverse (color a)\n\nabbrev DegreeForcingLattice (d : ℕ) := Fin d → ℤ\n\nnoncomputable def degreeForcingSlotBasis (d : ℕ) :\n    Module.Basis (Fin d) ℤ (DegreeForcingLattice d) :=\n  Pi.basisFun ℤ (Fin d)\n\nnoncomputable def degreeForcingRoot {V : Type u} (F : SimpleGraph V) (v : V) : V :=\n  (F.connectedComponentMk v).out\n\nnoncomputable def degreeForcingRootedWalk {V : Type u} (F : SimpleGraph V) (v : V) :\n    F.Walk (degreeForcingRoot F v) v :=\n  Classical.choice (ConnectedComponent.exact (F.connectedComponentMk v).out_eq)\n\nnoncomputable def degreeForcingWalkSum {V : Type u} {F : SimpleGraph V} {d : ℕ}\n    (p : DegreeForcingPattern F d) {v w : V} (walk : F.Walk v w) : DegreeForcingLattice d :=\n  match walk with\n  | .nil => 0\n  | .cons h tail => degreeForcingSlotBasis d (p.color ⟨(_, _), h⟩) + degreeForcingWalkSum p tail\n\nnoncomputable def degreeForcingVertexVector {V : Type u} {F : SimpleGraph V} {d : ℕ}\n    (p : DegreeForcingPattern F d) (v : V) : DegreeForcingLattice d :=\n  degreeForcingWalkSum p (degreeForcingRootedWalk F v)\n\nnoncomputable def degreeForcingRelations {V : Type u} {F : SimpleGraph V} {d : ℕ}\n    (p : DegreeForcingPattern F d) : Submodule ℤ (DegreeForcingLattice d) :=\n  Submodule.span ℤ\n    (Set.range (fun i => degreeForcingSlotBasis d i + degreeForcingSlotBasis d (p.inverse i)) ∪\n     Set.range (fun a : DegreeForcingArc F =>\n       degreeForcingVertexVector p a.1.2 - degreeForcingVertexVector p a.1.1 -\n         degreeForcingSlotBasis d (p.color a)))\n\nnoncomputable def degreeForcingPassesIn {V : Type u} (F : SimpleGraph V) {d : ℕ}\n    (R : Submodule ℤ (DegreeForcingLattice d)) (x : V → DegreeForcingLattice d) : Prop :=\n  let slot := fun i : Fin d => R.mkQ (degreeForcingSlotBasis d i)\n  let label := fun v : V => R.mkQ (x v)\n  (∀ i, slot i ≠ 0) ∧ Function.Injective slot ∧\n  (∀ v w, F.Reachable v w → label v = label w → v = w) ∧\n  (∀ v w, F.Reachable v w → v ≠ w → ¬ F.Adj v w → ∀ i, label w - label v ≠ slot i)\n\nnoncomputable def degreeForcingPasses {V : Type u} {F : SimpleGraph V}\n    {d : ℕ} (p : DegreeForcingPattern F d) : Prop :=\n  degreeForcingPassesIn F (degreeForcingRelations p) (degreeForcingVertexVector p)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type u) (F : SimpleGraph V) [Fintype V] [DecidableRel F.Adj],\n    (∃ d, F.maxDegree + 2 < d ∧ degreeForces F d) ↔\n      ∀ p : DegreeForcingPattern F (F.maxDegree + 3),\n        degreeForcingPasses p → Module.finrank ℤ (degreeForcingRelations p) = F.maxDegree + 3\n",
+    "state": "preparing",
+    "target_digest": "7a6eac9fb88ceaa7b7475e7c8bced8d45d43db270b4b897b882b118458bc9be6"
+  },
+  "target_id": "proposition"
+}
