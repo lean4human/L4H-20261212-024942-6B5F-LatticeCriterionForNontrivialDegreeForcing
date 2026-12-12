@@ -24,6 +24,30 @@
           "value": "将能否在所给阈值之上找到强制度数的问题，化为对一个精确度数进行有限次格检验。"
         }
       },
+      "review": {
+        "boundary_cases": "The source bound of two vertices on the connected extension is covered by raising the threshold. Empty and disconnected original graphs are included. Slot involutions may have fixed points and full-rank relation lattices can have finite quotients with torsion.",
+        "correspondence": {
+          "conclusion": "The requested class consists exactly of graphs for which every passing relation lattice has full integer rank at maximum degree plus three.",
+          "correspondence": "The Lean equivalence has the original existential degree condition on the left and the upstream full-rank classification on the right. Both localized statements state both directions.",
+          "definitions": "The target preserves finite simple graphs, induced embeddings, exact finite abelian Cayley hosts, and the threshold definition of forcing. The classification uses the fixed upstream slot and relation-lattice definitions.",
+          "hypotheses": "At the selected natural degree the original graph has maximum degree at most that degree. A forbidden extension is finite and connected, contains the original graph as an induced subgraph, and admits an induced embedding into a host at that degree.",
+          "reviewer": "site-review-sy-wpEbJNHjQm2hWRk7KoMvVLZu3WEOFuXupiYDDBUI",
+          "scope": "This target resolves the classification in the first question of Problem Three. The second question asks separately for a forcing witness at every degree of at least three.",
+          "source_statement": "Section Eight, Problem Three first asks which graphs force some exact level strictly above their maximum degree plus two."
+        },
+        "dependencies": "The original problem and exact embedding conventions come from the authors’ paper. The classification uses the fixed Trureturing declaration and its Blueprint entry. It cites the existing theorem in both directions.",
+        "domains": "The original graph and its extensions are finite simple graphs. Extension orders and host degrees are natural numbers. The host group is finite and additive abelian, and the relation generators lie in a free integer lattice.",
+        "evidence": {
+          "audit_sha256": "b6b0ef76303eb30466c1e2a371db09262916187889675096105dd17567e6a151",
+          "owner_pull_request": 1,
+          "proposal_sha256": "3a8d9fb2a3b26eb9371c3c8324ac9972fe640c4e095be661e691be46d556a72a"
+        },
+        "nonvacuity": "The source identifies a subdivided complete graph whose extensions are unbounded at exact degree six. The rank test also examines unused slots, so it accounts for generator directions available to those extensions.",
+        "preparer": "site-publication-763fa3a970c02e7d3b75921af9ccda061ca36e14",
+        "reviewer": "site-review-sy-wpEbJNHjQm2hWRk7KoMvVLZu3WEOFuXupiYDDBUI",
+        "source_sha256": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a",
+        "target_digest": "7a6eac9fb88ceaa7b7475e7c8bced8d45d43db270b4b897b882b118458bc9be6"
+      },
       "source": {
         "authors": [
           "Rigobert Fokam Souop",
@@ -35,7 +59,7 @@
         "revision": "763fa3a970c02e7d3b75921af9ccda061ca36e14",
         "sha256": "64f4788f817b3d9c0105faf6f15cddb31bcc37af54b0d018ab207615d0cb216a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7a6eac9fb88ceaa7b7475e7c8bced8d45d43db270b4b897b882b118458bc9be6"
     }
   }
